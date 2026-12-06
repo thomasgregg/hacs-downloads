@@ -108,5 +108,14 @@
     "assetName": "chromium_link.zip",
     "mark": "CL",
     "description": "the Chromium Link Home Assistant integration"
+  },
+  {
+    "id": "kodak-photo-printer",
+    "name": "Kodak Photo Printer",
+    "owner": "thomasgregg",
+    "repo": "kodak-photo-printer",
+    "assetName": "kodak_photo_printer.zip",
+    "mark": "KP",
+    "description": "the Kodak Dock Plus PD460 Bluetooth monitoring integration for Home Assistant"
   }
 ]
