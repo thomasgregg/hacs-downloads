@@ -74,15 +74,6 @@
     "description": "the Ring View Home Assistant dashboard card"
   },
   {
-    "id": "ring-webrtc-backend-patch",
-    "name": "Ring WebRTC Backend Patch",
-    "owner": "thomasgregg",
-    "repo": "ring-webrtc-backend-patch",
-    "assetName": "ring_webrtc_backend_patch.zip",
-    "mark": "RW",
-    "description": "the Ring WebRTC backend patch for Home Assistant"
-  },
-  {
     "id": "homecall",
     "name": "HomeCall",
     "owner": "thomasgregg",
@@ -90,15 +81,6 @@
     "assetName": "homecall.zip",
     "mark": "HC",
     "description": "the HomeCall voice announcement integration for Home Assistant"
-  },
-  {
-    "id": "homecall-card",
-    "name": "HomeCall Card",
-    "owner": "thomasgregg",
-    "repo": "homecall-card",
-    "assetName": "homecall-card.js",
-    "mark": "CC",
-    "description": "the HomeCall intercom dashboard card for Home Assistant"
   },
   {
     "id": "chromium-link",
