@@ -1,12 +1,9 @@
 'use client';
 
 import {
-  Activity,
-  BarChart3,
   CalendarDays,
   Check,
   ChevronDown,
-  Download,
   ExternalLink,
   GitBranch,
   Info,
@@ -406,9 +403,8 @@ function formatGrowthPercentage(value: number | null) {
 }
 
 function GrowthCell({ label, title, delta, historyStatus }: { label: string; title?: string; delta: GrowthDelta | null; historyStatus: 'loading' | 'ready' | 'error' }) {
-  const direction = delta ? (delta.absolute > 0 ? 'up' : delta.absolute < 0 ? 'down' : 'flat') : 'pending';
   return (
-    <div className={`growth-cell direction-${direction}`} title={title}>
+    <div className="growth-cell" title={title}>
       <span>{label}</span>
       <strong>{delta ? formatSignedNumber(delta.absolute) : '—'}</strong>
       <small>{delta ? formatGrowthPercentage(delta.percentage) : historyStatus === 'loading' ? 'Loading history' : historyStatus === 'error' ? 'History unavailable' : 'Collecting history'}</small>
@@ -416,13 +412,10 @@ function GrowthCell({ label, title, delta, historyStatus }: { label: string; tit
   );
 }
 
-function StatCard({ label, value, note, icon, growth, historyStatus, loading = false }: { label: string; value: string; note: ReactNode; icon: ReactNode; growth?: MetricGrowth; historyStatus: 'loading' | 'ready' | 'error'; loading?: boolean }) {
+function StatCard({ label, value, note, growth, historyStatus, loading = false }: { label: string; value: string; note: ReactNode; growth?: MetricGrowth; historyStatus: 'loading' | 'ready' | 'error'; loading?: boolean }) {
   return (
     <article className={`stat-card${loading ? ' is-loading' : ''}`} aria-busy={loading}>
-      <div className="stat-topline">
-        <span className="stat-label">{label}</span>
-        <span className="stat-icon" aria-hidden="true">{icon}</span>
-      </div>
+      <span className="stat-label">{label}</span>
       <strong>{value}</strong>
       <p>{note}</p>
       {!loading && growth && <div className="growth-deltas" title={growth.capturedAt ? `Growth snapshot captured ${formatDate(growth.capturedAt)}` : 'Growth history is being collected'}>
@@ -987,23 +980,22 @@ export default function Home() {
       <h1 className="sr-only">{project.name} download analytics</h1>
       <section className="stats-grid" aria-label={`${project.name} download and star summary`}>
         {hasAssetBreakdown && secondaryAsset ? <>
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.total} label="Tracked downloads" value={summary ? formatNumber(summary.total) : '—'} icon={<Download size={18} />} note={summary ? <>Across {releases.length} tracked releases</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.assets[primaryAsset.id]} label={`${primaryAsset.label} downloads`} value={summary ? formatNumber(assetTotals[primaryAsset.id] ?? 0) : '—'} icon={<Package size={18} />} note={summary ? <>GitHub release asset requests</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.assets[secondaryAsset.id]} label={`${secondaryAsset.label} downloads`} value={summary ? formatNumber(assetTotals[secondaryAsset.id] ?? 0) : '—'} icon={<RefreshCw size={18} />} note={summary ? <>GitHub release asset requests</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.latest} label="Latest release" value={summary ? formatNumber(summary.latest.downloads) : '—'} icon={<Activity size={18} />} note={summary ? <><span className="version-chip">{summary.latest.version}</span> tracked downloads</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.total} label="Tracked downloads" value={summary ? formatNumber(summary.total) : '—'} note={summary ? <>Across {releases.length} tracked releases</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.assets[primaryAsset.id]} label={`${primaryAsset.label} downloads`} value={summary ? formatNumber(assetTotals[primaryAsset.id] ?? 0) : '—'} note={summary ? <>GitHub release asset requests</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.assets[secondaryAsset.id]} label={`${secondaryAsset.label} downloads`} value={summary ? formatNumber(assetTotals[secondaryAsset.id] ?? 0) : '—'} note={summary ? <>GitHub release asset requests</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.latest} label="Latest release" value={summary ? formatNumber(summary.latest.downloads) : '—'} note={summary ? <><span className="version-chip">{summary.latest.version}</span> tracked downloads</> : emptyNote} />
         </> : <>
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.total} label="Release downloads" value={summary ? formatNumber(summary.total) : '—'} icon={<Download size={18} />} note={summary ? <>Across {releases.length} tracked releases</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.latest} label="Latest release" value={summary ? formatNumber(summary.latest.downloads) : '—'} icon={<Activity size={18} />} note={summary ? <><span className="version-chip">{summary.latest.version}</span> asset downloads</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.leader} label="Most downloaded" value={summary ? formatNumber(summary.leader.downloads) : '—'} icon={<TrendingUp size={18} />} note={summary ? <><span className="version-chip">{summary.leader.version}</span> · {summary.leaderShare}% of total</> : emptyNote} />
-          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.average} label="Active-release avg." value={summary ? formatNumber(summary.average) : '—'} icon={<BarChart3 size={18} />} note={summary ? <>Average among downloaded versions</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.total} label="Release downloads" value={summary ? formatNumber(summary.total) : '—'} note={summary ? <>Across {releases.length} tracked releases</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.latest} label="Latest release" value={summary ? formatNumber(summary.latest.downloads) : '—'} note={summary ? <><span className="version-chip">{summary.latest.version}</span> asset downloads</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.leader} label="Most downloaded" value={summary ? formatNumber(summary.leader.downloads) : '—'} note={summary ? <><span className="version-chip">{summary.leader.version}</span> · {summary.leaderShare}% of total</> : emptyNote} />
+          <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={metricGrowth?.average} label="Active-release avg." value={summary ? formatNumber(summary.average) : '—'} note={summary ? <>Average among downloaded versions</> : emptyNote} />
         </>}
-        <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={starGrowth} label="GitHub stars" value={stars === undefined ? '—' : formatNumber(stars)} icon={<Star size={18} />} note={<>Net star change in daily snapshots</>} />
+        <StatCard loading={isInitialLoad} historyStatus={historyStatus} growth={starGrowth} label="GitHub stars" value={stars === undefined ? '—' : formatNumber(stars)} note={<>Net star change in daily snapshots</>} />
       </section>
 
       <section className="panel growth-panel" aria-labelledby="growth-title">
         <div className="card-heading growth-heading">
           <div>
-            <p className="eyebrow">Growth</p>
             <h2 id="growth-title">Download velocity</h2>
             {hasAssetBreakdown && secondaryAsset && <AssetLegend assets={[primaryAsset, secondaryAsset]} />}
           </div>
@@ -1068,7 +1060,6 @@ export default function Home() {
         <article className="panel chart-card" aria-labelledby="release-performance-title">
           <div className="card-heading">
             <div>
-              <p className="eyebrow">Release performance</p>
               <h2 id="release-performance-title">Release downloads by version</h2>
               {hasAssetBreakdown && secondaryAsset && <AssetLegend assets={[primaryAsset, secondaryAsset]} />}
             </div>
@@ -1142,7 +1133,6 @@ export default function Home() {
         <aside className="panel insight-card" aria-labelledby="distribution-title">
           <div className="card-heading compact">
             <div>
-              <p className="eyebrow">Distribution</p>
               <h2 id="distribution-title">{hasAssetBreakdown ? 'Asset download share' : 'Release download share'}</h2>
             </div>
             <Package size={18} aria-hidden="true" />
@@ -1190,7 +1180,6 @@ export default function Home() {
       <section className="panel releases-panel" aria-labelledby="release-table-title">
         <div className="card-heading table-heading">
           <div>
-            <p className="eyebrow">Detailed breakdown</p>
             <h2 id="release-table-title">Tracked releases</h2>
           </div>
           <span className="asset-pill"><Package size={13} /> {displayAssetName(project)}</span>
