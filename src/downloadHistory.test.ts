@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGrowthSeries, calculateMetricGrowth } from './App';
+import { buildGrowthSeries, calculateMetricGrowth, formatSnapshotInterval } from './App';
 
 const snapshot = (capturedAt: string, total: number) => ({
   capturedAt,
@@ -52,5 +52,28 @@ describe('irregular download history', () => {
       { value: 9, isLatest: false },
     ]);
     expect(calculateMetricGrowth(data, 'example', downloads).week).toBeNull();
+  });
+});
+
+describe('daily comparison labels', () => {
+  it.each([
+    ['2026-12-01T22:59:59.999Z', 23],
+    ['2026-12-01T23:00:00.000Z', 24],
+    ['2026-12-01T23:25:00.000Z', 24],
+    ['2026-12-02T00:00:00.000Z', 24],
+    ['2026-12-02T01:00:00.000Z', 24],
+    ['2026-12-02T01:00:00.001Z', 25],
+  ])('labels the interval ending at %s without changing the delta', (end, hours) => {
+    const start = '2026-12-01T00:00:00.000Z';
+    const data = history(snapshot(start, 10), snapshot(end, 14));
+    expect(calculateMetricGrowth(data, 'example', downloads)).toMatchObject({
+      dayHours: hours, dayBaselineAt: start, capturedAt: end, day: { absolute: 4, percentage: 40 },
+    });
+  });
+
+  it('keeps the measured interval and both timestamps in the tooltip', () => {
+    const start = '2026-12-28T13:18:04.997Z';
+    const end = '2026-12-29T12:42:55.097Z';
+    expect(formatSnapshotInterval(start, end)).toBe('23h 24m 50s · 2026-12-28 13:18:04 – 2026-12-29 12:42:55 UTC');
   });
 });

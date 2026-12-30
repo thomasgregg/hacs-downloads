@@ -104,6 +104,7 @@ type GrowthDelta = {
 
 type MetricGrowth = {
   dayHours?: number;
+  dayBaselineAt?: string;
   day: GrowthDelta | null;
   week: GrowthDelta | null;
   capturedAt: string | null;
@@ -282,8 +283,16 @@ function findBaselineIndex(points: { capturedAt: string }[], end: number, days: 
   return best;
 }
 
-function elapsedHours(start: string, end: string) {
-  return Math.round((Date.parse(end) - Date.parse(start)) / 3_600_000);
+function dailyLabelHours(start: string, end: string) {
+  const elapsed = Date.parse(end) - Date.parse(start);
+  return Math.abs(elapsed - DAY_MS) <= 3_600_000 ? 24 : Math.round(elapsed / 3_600_000);
+}
+
+export function formatSnapshotInterval(start: string, end: string) {
+  const seconds = Math.round((Date.parse(end) - Date.parse(start)) / 1000);
+  const duration = `${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s`;
+  const utc = (value: string) => new Date(value).toISOString().slice(0, 19).replace('T', ' ');
+  return `${duration} · ${utc(start)} – ${utc(end)} UTC`;
 }
 
 export function calculateMetricGrowth(
@@ -314,7 +323,8 @@ export function calculateMetricGrowth(
 
   return {
     day: calculateDelta(dayBaseline),
-    dayHours: dayBaseline ? elapsedHours(dayBaseline.capturedAt, latest.capturedAt) : undefined,
+    dayBaselineAt: dayBaseline?.capturedAt,
+    dayHours: dayBaseline ? dailyLabelHours(dayBaseline.capturedAt, latest.capturedAt) : undefined,
     week: calculateDelta(weekBaseline),
     capturedAt: latest.capturedAt,
   };
@@ -395,10 +405,10 @@ function formatGrowthPercentage(value: number | null) {
   return `${value > 0 ? '↑' : '↓'} ${rounded}%`;
 }
 
-function GrowthCell({ label, delta, historyStatus }: { label: string; delta: GrowthDelta | null; historyStatus: 'loading' | 'ready' | 'error' }) {
+function GrowthCell({ label, title, delta, historyStatus }: { label: string; title?: string; delta: GrowthDelta | null; historyStatus: 'loading' | 'ready' | 'error' }) {
   const direction = delta ? (delta.absolute > 0 ? 'up' : delta.absolute < 0 ? 'down' : 'flat') : 'pending';
   return (
-    <div className={`growth-cell direction-${direction}`}>
+    <div className={`growth-cell direction-${direction}`} title={title}>
       <span>{label}</span>
       <strong>{delta ? formatSignedNumber(delta.absolute) : '—'}</strong>
       <small>{delta ? formatGrowthPercentage(delta.percentage) : historyStatus === 'loading' ? 'Loading history' : historyStatus === 'error' ? 'History unavailable' : 'Collecting history'}</small>
@@ -416,7 +426,12 @@ function StatCard({ label, value, note, icon, growth, historyStatus, loading = f
       <strong>{value}</strong>
       <p>{note}</p>
       {!loading && growth && <div className="growth-deltas" title={growth.capturedAt ? `Growth snapshot captured ${formatDate(growth.capturedAt)}` : 'Growth history is being collected'}>
-        <GrowthCell label={`${growth.dayHours ?? 24} hours`} delta={growth.day} historyStatus={historyStatus} />
+        <GrowthCell
+          label={`Last ${growth.dayHours ?? 24} hours`}
+          title={growth.dayBaselineAt && growth.capturedAt ? formatSnapshotInterval(growth.dayBaselineAt, growth.capturedAt) : undefined}
+          delta={growth.day}
+          historyStatus={historyStatus}
+        />
         <GrowthCell label="7 days" delta={growth.week} historyStatus={historyStatus} />
       </div>}
     </article>
@@ -882,7 +897,7 @@ export default function Home() {
   const maxGrowth = Math.max(1, ...growthSeries.map((point) => Math.abs(point.value)));
   const lastBar = growthSeries.at(-1);
   const latestGrowth = lastBar?.isLatest ? lastBar : null;
-  const latestHours = latestGrowth ? elapsedHours(latestGrowth.baselineAt, latestGrowth.capturedAt) : 24;
+  const latestHours = latestGrowth ? dailyLabelHours(latestGrowth.baselineAt, latestGrowth.capturedAt) : 24;
   const priorBar = growthSeries.at(-2);
   const previousGrowth = priorBar && priorBar.capturedAt === latestGrowth?.baselineAt ? priorBar : null;
   const growthComparison = latestGrowth && previousGrowth && previousGrowth.value > 0
@@ -1014,7 +1029,7 @@ export default function Home() {
                 const secondaryDownloads = secondaryAsset ? point.assets?.[secondaryAsset.id] ?? 0 : 0;
                 const showAssetStack = hasAssetBreakdown && secondaryAsset && primaryDownloads >= 0 && secondaryDownloads >= 0;
                 return (
-                <div className="velocity-column" key={point.capturedAt} title={`${formatDate(point.baselineAt)} – ${formatDate(point.capturedAt)}`} aria-label={`${point.label}: ${point.value} net new ${hasAssetBreakdown ? `tracked downloads, ${primaryDownloads} ${primaryAsset.label}, ${secondaryDownloads} ${secondaryAsset?.label}` : growthUnit}`}>
+                <div className="velocity-column" key={point.capturedAt} title={formatSnapshotInterval(point.baselineAt, point.capturedAt)} aria-label={`${point.label}: ${point.value} net new ${hasAssetBreakdown ? `tracked downloads, ${primaryDownloads} ${primaryAsset.label}, ${secondaryDownloads} ${secondaryAsset?.label}` : growthUnit}`}>
                   <span className="velocity-value">{formatSignedNumber(point.value)}</span>
                   <span className="velocity-track">
                     {showAssetStack
@@ -1030,7 +1045,9 @@ export default function Home() {
               })}
           </div>
           <aside className="growth-summary" aria-live="polite">
-            <span>Latest {growthRange === 'daily' ? `${latestHours} hours` : '7 days'}</span>
+            <span title={latestGrowth ? formatSnapshotInterval(latestGrowth.baselineAt, latestGrowth.capturedAt) : undefined}>
+              {growthRange === 'daily' ? `Last ${latestHours} hours` : 'Latest 7 days'}
+            </span>
             <strong>{latestGrowth ? formatSignedNumber(latestGrowth.value) : '—'}</strong>
             <small>net new {growthUnit}</small>
             {latestGrowth?.assets && hasAssetBreakdown && secondaryAsset && (

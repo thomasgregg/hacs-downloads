@@ -108,5 +108,23 @@
     "assetName": "native-more-info-card.js",
     "mark": "NI",
     "description": "the Native More Info Card for Home Assistant dashboards"
+  },
+  {
+    "id": "native-door-card",
+    "name": "Native Door Card",
+    "owner": "thomasgregg",
+    "repo": "native-door-card",
+    "assetName": "native-door-card.js",
+    "mark": "ND",
+    "description": "the Native Door Card for Home Assistant dashboards"
+  },
+  {
+    "id": "ha-icloud-session-fix",
+    "name": "iCloud Session Fix",
+    "owner": "thomasgregg",
+    "repo": "ha-icloud-session-fix",
+    "assetName": "icloud-session-fix.zip",
+    "mark": "IC",
+    "description": "the iCloud Session Fix integration for Home Assistant"
   }
 ]
